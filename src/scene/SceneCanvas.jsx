@@ -1,124 +1,96 @@
-import { Suspense, useMemo, useRef } from 'react';
+import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { EffectComposer, Bloom, DepthOfField } from '@react-three/postprocessing';
-import { useControls } from 'leva';
-import { SkyGradient } from './SkyGradient';
-import { ShayanAvatar3D } from './ShayanAvatar3D';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { Comb } from './Comb';
+import { Portrait } from './Portrait';
+import { Squad } from './Squad';
+import { world, isStacked } from './state';
 
-function FloatingMotes() {
-  const ref = useRef();
-  const count = 90;
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      arr[i * 3 + 0] = (Math.random() - 0.5) * 6.5;
-      arr[i * 3 + 1] = (Math.random() - 0.5) * 4.5;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 3.5 - 0.5;
-    }
-    return arr;
+function Studio() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = env.texture;
+    scene.environmentIntensity = 0.55;
+    scene.fog = new THREE.Fog(world.color, 5.6, 10.5);
+    return () => { env.dispose(); pmrem.dispose(); };
+  }, [gl, scene]);
+  return (
+    <>
+      <hemisphereLight args={['#ffffff', '#ffd9b8', 0.9]} />
+      <directionalLight
+        position={[3.2, 5.5, 4]} intensity={2.1} castShadow shadow-mapSize={[1024, 1024]} shadow-radius={6} shadow-bias={-0.0006}
+        shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={4} shadow-camera-bottom={-4}
+      />
+    </>
+  );
+}
+
+const look = new THREE.Vector3();
+function Rig({ mobile, floor }) {
+  const target = useRef(new THREE.Vector3(0, 0.85, 0));
+  useFrame(({ camera, scene, size }, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const ease = 1 - Math.pow(0.006, dt);
+    const w = world.weights;
+    const p = world.pointer;
+    const dist = mobile ? 6.4 : Math.max(5.1, 9.07 / (size.width / size.height)); // hold the framing on squarer windows
+    camera.position.x += (p.x * 0.35 - w.lore * 0.3 - camera.position.x) * ease;
+    camera.position.y += (1.35 + p.y * 0.12 + w.hive * 0.75 + w.work * 0.6 - camera.position.y) * ease;
+    camera.position.z += (dist + w.hive * 0.15 - camera.position.z) * ease;
+    look.set(0, 0.85 - w.hive * (mobile ? -0.12 : 0.25), 0);
+    target.current.lerp(look, ease);
+    camera.lookAt(target.current);
+    // The comb steps back while there is text to read.
+    const y = -0.18 - w.lore * 0.42 - w.work * 1.2 - w.contact * 0.2;
+    floor.current.position.y += (y - floor.current.position.y) * ease;
+    scene.fog?.color.set(world.color);
+  });
+  return null;
+}
+
+class Fallback extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed ? <img className="scene-fallback" src="./images/shayan-cutout.webp" alt="" /> : this.props.children;
+  }
+}
+
+export function SceneCanvas({ onReady }) {
+  const floor = useRef();
+  const [mobile, setMobile] = useState(() => isStacked());
+  useEffect(() => {
+    const f = () => setMobile(isStacked());
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
   }, []);
 
-  useFrame((_, delta) => {
-    if (ref.current) {
-      ref.current.rotation.y += delta * 0.018;
-      ref.current.rotation.x += delta * 0.008;
-    }
-  });
-
   return (
-    <points ref={ref}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.018}
-        color="#d8e0f0"
-        transparent
-        opacity={0.35}
-        sizeAttenuation
-        depthWrite={false}
-      />
-    </points>
-  );
-}
-
-function PostEffects({ focusRef, frameRef }) {
-  const dofRef = useRef();
-  const ctrl = useControls(
-    'Postprocessing',
-    {
-      bloomIntensity: { value: 0.22, min: 0, max: 2, step: 0.02 },
-      bloomThreshold: { value: 0.92, min: 0, max: 1, step: 0.01 },
-      dof: true,
-      startBokeh: { value: 1.6, min: 0, max: 12, step: 0.1 },
-      startRange: { value: 3.5, min: 0.1, max: 10, step: 0.1 },
-      focusBokeh: { value: 4.5, min: 0, max: 12, step: 0.1 },
-      focusRange: { value: 0.65, min: 0.05, max: 10, step: 0.05 },
-      startBlendFrame: { value: 48, min: 1, max: 250, step: 1 },
-      endBlendFrame: { value: 200, min: 1, max: 250, step: 1 },
-    },
-    { collapsed: true }
-  );
-
-  useFrame(() => {
-    if (!dofRef.current || !ctrl.dof) return;
-    const f = frameRef.current || 0;
-    const span = Math.max(1, ctrl.endBlendFrame - ctrl.startBlendFrame);
-    const t = THREE.MathUtils.smoothstep((f - ctrl.startBlendFrame) / span, 0, 1);
-    dofRef.current.bokehScale = THREE.MathUtils.lerp(ctrl.startBokeh, ctrl.focusBokeh, t);
-    if (dofRef.current.circleOfConfusionMaterial) {
-      dofRef.current.circleOfConfusionMaterial.focusRange = THREE.MathUtils.lerp(
-        ctrl.startRange,
-        ctrl.focusRange,
-        t
-      );
-    }
-  });
-
-  return (
-    <EffectComposer multisampling={0}>
-      <Bloom
-        intensity={ctrl.bloomIntensity}
-        luminanceThreshold={ctrl.bloomThreshold}
-        mipmapBlur
-      />
-      {ctrl.dof && (
-        <DepthOfField
-          ref={dofRef}
-          target={focusRef.current}
-          focalLength={0.035}
-          bokehScale={ctrl.startBokeh}
-        />
-      )}
-    </EffectComposer>
-  );
-}
-
-export function SceneCanvas() {
-  const focusRef = useRef(new THREE.Vector3(-0.42, 0.02, 0.15));
-  const frameRef = useRef(0);
-
-  return (
-    <div className="scene-bg">
-      <Canvas
-        dpr={[1, 1.5]}
-        camera={{ position: [0.0, 0.08, 3.65], fov: 38, near: 0.1, far: 500 }}
-        gl={{
-          antialias: true,
-          stencil: false,
-          depth: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-        }}
-      >
-        <color attach="background" args={['#07090e']} />
-        <Suspense fallback={null}>
-          <SkyGradient />
-          <FloatingMotes />
-          <ShayanAvatar3D focusRef={focusRef} frameRef={frameRef} />
-          <PostEffects focusRef={focusRef} frameRef={frameRef} />
-        </Suspense>
-      </Canvas>
+    <div className="scene" aria-hidden="true">
+      <Fallback>
+        <Canvas
+          shadows dpr={[1, mobile ? 1.5 : 1.75]} resize={{ scroll: false }}
+          camera={{ position: [0, 1.35, 5.1], fov: 34, near: 0.1, far: 40 }}
+          gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping }}
+        >
+          <Studio />
+          <Rig mobile={mobile} floor={floor} />
+          <Comb groupRef={floor} />
+          <Squad mobile={mobile} />
+          <Suspense fallback={null}>
+            <Portrait mobile={mobile} />
+            <Ready onReady={onReady} />
+          </Suspense>
+        </Canvas>
+      </Fallback>
     </div>
   );
+}
+
+function Ready({ onReady }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
+  return null;
 }
