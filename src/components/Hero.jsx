@@ -1,37 +1,15 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { HERO_COPY } from '../data/portfolio';
-
-export function Hero({ cueOpacity }) {
-  const { scrollY } = useScroll();
-
-  const filter = useTransform(scrollY, [40, 340], ['blur(0px)', 'blur(16px)']);
-  const opacity = useTransform(scrollY, [40, 340], [1, 0]);
-  const titleY = useTransform(scrollY, [0, 420], [0, -96]);
-  const bodyY = useTransform(scrollY, [0, 420], [0, -52]);
-  const letterSpacing = useTransform(scrollY, [0, 420], ['0.01em', '0.42em']);
-
+export function Hero() {
   return (
-    <section className="hero">
-      <motion.div className="about" style={{ filter, opacity }}>
-        <div className="about-intro">
-          <motion.h1 className="about-title" style={{ y: titleY, letterSpacing }}>
-            {HERO_COPY.title}
-          </motion.h1>
-          {HERO_COPY.paragraphs.map((text, idx) => (
-            <motion.p className="about-body" style={{ y: bodyY }} key={idx}>
-              {text}
-            </motion.p>
-          ))}
+    <section className="hero" id="hero">
+      {/* Sits behind the 3D canvas, so the bust stands in front of the name. */}
+      <h1 className="hero-name"><span>Shayan</span> <span>Khan</span></h1>
+      <div className="hero-foot">
+        <p>Founder of Hive. Applied AI engineer and designer of websites, in New Delhi.</p>
+        <div className="acts">
+          <a className="btn" href="#hive">Look inside</a>
+          <a className="btn btn-line" href="#contact">Email me</a>
         </div>
-      </motion.div>
-
-      <motion.div className="scroll-cue" style={{ opacity: cueOpacity }} aria-hidden="true">
-        <span className="scroll-cue-label">SCROLL</span>
-        <span className="scroll-cue-track">
-          <span className="scroll-cue-dot" />
-        </span>
-      </motion.div>
+      </div>
     </section>
   );
 }

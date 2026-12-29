@@ -1,6 +1,8 @@
 # About Shayan
 
-A personal portfolio website for Shayan, built with React, Vite, Three.js, and Framer Motion.
+A personal portfolio website for Shayan, built with React, Vite, and Three.js.
+
+The 3D stage lives in `src/stage` (plain three.js), the sculpted bust in `public/bust`, the sections in `src/components`, and all the words and links in `src/data/portfolio.js`.
 
 Live site: https://aboutshayan.pages.dev
 
@@ -18,14 +20,9 @@ npm run build
 npm run preview
 ```
 
-## Deploy to Cloudflare Workers Static Assets
+## Deploy
 
-```bash
-npm install --global cf
-cf auth login
-npm run build
-cf deploy ./dist
-```
+Cloudflare Pages builds and publishes the site on every push to `main`.
 
 ## License
 
