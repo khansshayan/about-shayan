@@ -1,74 +1,74 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from './data/portfolio';
-import { SceneCanvas } from './scene/SceneCanvas';
-import { world } from './scene/state';
+import { createStage } from './stage/stage';
+import { world } from './stage/world';
 import { Hero } from './components/Hero';
 import { Hive } from './components/Hive';
 import { Lore } from './components/Lore';
 import { Work } from './components/Work';
 import { Contact } from './components/Contact';
 
-const GROUNDS = { hero: '#ffe89a', hive: '#cfe8ff', lore: '#ffdbe9', work: '#d3f5e4', contact: '#ffe89a' };
+// The studio backdrop per section: paper colour, then the light spilling in from the left and right.
+const GROUNDS = {
+  hero: ['#eceff0', '#ffc4a8', '#b4d6ff'],
+  hive: ['#e3edf4', '#e3edf4', '#e3edf4'],
+  lore: ['#f2e9e4', '#ffd49a', '#ffb9a3'],
+  work: ['#f1f3f3', '#f1f3f3', '#f1f3f3'],
+  contact: ['#e8efec', '#ffd98a', '#a9dccb'],
+};
 const KEYS = Object.keys(GROUNDS);
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
-// Works out how much each section owns the screen; the scene and the page colour both follow it.
-function useStage() {
+function useBackdrop(ground) {
   useEffect(() => {
     let raf = 0;
     const read = () => {
       raf = 0;
       const vh = window.innerHeight;
-      const enter = KEYS.map((k, i) => {
-        if (!i) return 1;
-        const el = document.getElementById(k);
-        return el ? smooth((0.85 - el.getBoundingClientRect().top / vh) / 0.6) : 0;
+      ground.current.parentElement.style.setProperty('--hero', Math.max(0, 1 - window.scrollY / (vh * 0.4)).toFixed(3));
+      const enter = KEYS.map((k, i) => (i ? smooth((0.9 - document.getElementById(k).getBoundingClientRect().top / vh) / 0.7) : 1));
+      ['--paper', '--left', '--right'].forEach((name, j) => {
+        const mix = [0, 0, 0];
+        KEYS.forEach((k, i) => { const w = Math.max(0, enter[i] - (enter[i + 1] ?? 0)); rgb(GROUNDS[k][j]).forEach((c, n) => { mix[n] += c * w; }); });
+        ground.current.style.setProperty(name, `rgb(${mix.map((c) => Math.round(c)).join(' ')})`);
       });
-      const mix = [0, 0, 0];
-      KEYS.forEach((k, i) => {
-        const w = Math.max(0, enter[i] - (enter[i + 1] ?? 0));
-        world.weights[k] = w;
-        rgb(GROUNDS[k]).forEach((c, j) => { mix[j] += c * w; });
-      });
-      world.color = `#${mix.map((c) => Math.round(Math.min(255, c)).toString(16).padStart(2, '0')).join('')}`;
-      document.body.style.backgroundColor = world.color;
     };
     const ask = () => { raf ||= requestAnimationFrame(read); };
     const move = (e) => {
+      if (e.pointerType === 'touch' && e.type === 'pointermove') return;
       world.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       world.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
-      world.pointer.seen = true;
+      if (e.pointerType !== 'touch') world.pointer.seen = true;
     };
     read();
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask);
-    window.addEventListener('pointermove', move, { passive: true });
-    window.addEventListener('pointerdown', move, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', ask);
-      window.removeEventListener('resize', ask);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerdown', move);
-    };
-  }, []);
+    const on = [['scroll', ask], ['resize', ask], ['pointermove', move], ['pointerdown', move]];
+    on.forEach(([n, f]) => window.addEventListener(n, f, { passive: true }));
+    return () => { cancelAnimationFrame(raf); on.forEach(([n, f]) => window.removeEventListener(n, f)); };
+  }, [ground]);
 }
 
 export default function App() {
-  const [ready, setReady] = useState(false);
-  const onReady = useCallback(() => setReady(true), []);
-  useStage();
+  const canvas = useRef(null);
+  const ground = useRef(null);
+  const [state, setState] = useState('loading');
+  useBackdrop(ground);
+
+  useEffect(() => {
+    try { return createStage(canvas.current, (ok) => setState(ok ? 'ready' : 'flat')); } catch (e) { console.error(e); setState('flat'); return undefined; }
+  }, []);
 
   return (
-    <div className={ready ? 'page is-ready' : 'page'}>
+    <div className={`page is-${state}`}>
       <a className="skip" href="#hive">Skip to content</a>
-      <SceneCanvas onReady={onReady} />
+      <div className="ground" ref={ground} aria-hidden="true" />
+      <div className="stage" aria-hidden="true">
+        <canvas ref={canvas} />
+        {state === 'flat' && <img src="./bust/bust.webp" alt="" />}
+      </div>
+      {state === 'loading' && <p className="loading" role="status">Setting up the studio</p>}
       <header className="bar">
-        <a className="bar-name" href="#hero">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28l14 24-14 24H18L4 32z" fill="#ffc21a" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /><circle cx="24" cy="32" r="5" fill="currentColor" /><circle cx="40" cy="32" r="5" fill="currentColor" /></svg>
-          <span>{PROFILE.name}</span>
-        </a>
+        <a className="bar-name" href="#hero">{PROFILE.name}</a>
         <nav aria-label="Sections">
           <a href="#hive">Hive</a>
           <a href="#lore">Lore</a>
@@ -83,6 +83,7 @@ export default function App() {
         <Work />
         <Contact />
       </main>
+      <div className="grain" aria-hidden="true" />
     </div>
   );
 }

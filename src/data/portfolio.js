@@ -15,34 +15,33 @@ export const HIVE_URL = 'https://gethive.pages.dev';
 
 // The four roles in Agent Hive. Wording follows gethive.pages.dev.
 export const SQUAD = [
-  { id: 'orchestrator', name: 'Orchestrator', color: '#ffc21a', job: 'Plans the work and hands it on.', busy: 'Splitting the task into parts' },
-  { id: 'architect', name: 'Architect', color: '#4d9bff', job: 'Turns the goal into a spec.', busy: 'Writing the spec' },
-  { id: 'executioner', name: 'Executioner', color: '#ff7a59', job: 'Edits code on its own branch.', busy: 'Building it on a separate branch' },
-  { id: 'reviewer', name: 'Reviewer', color: '#2fc98f', job: 'Reads the diff, changes nothing.', busy: 'Reading every line of the diff' },
+  { id: 'orchestrator', name: 'Orchestrator', color: '#f5a800', job: 'Plans the work and hands it on.', busy: 'is splitting the task into parts' },
+  { id: 'architect', name: 'Architect', color: '#1f7bff', job: 'Turns the goal into a spec.', busy: 'is writing the spec' },
+  { id: 'executioner', name: 'Executioner', color: '#ff4a26', job: 'Edits code on its own branch.', busy: 'is building on a separate branch' },
+  { id: 'reviewer', name: 'Reviewer', color: '#0fa37a', job: 'Reads the diff, changes nothing.', busy: 'is reading every line of the diff' },
 ];
 
+// One camera stop each: the earring, the mouth, then the bare sculpture.
 export const LORE = [
   {
-    when: 'Now', color: '#ffc21a', title: 'Founder of Hive',
-    text: 'Building a desktop app that runs coding agents as a team on your own repository. It is in final testing for Mac, Windows and Linux.',
+    when: '2025 to 2029', title: 'Studying computer science at Jamia Hamdard University',
+    text: 'A B.S. in New Delhi. Algorithms, systems and machine learning, put straight to work in real AI products.',
   },
   {
-    when: '2025 to 2029', color: '#8fc4ff', title: 'Computer science at Jamia Hamdard University',
-    text: 'A B.S. in New Delhi: algorithms, systems and machine learning, put to work in real AI products.',
+    when: 'Applied AI', title: 'Teaching software to listen, and to ask first',
+    text: 'Voice assistants, local language models and guardrails. Models suggest, plain code decides.',
+    kit: ['Python', 'FastAPI', 'Kotlin for Android', 'Gemini API', 'Ollama', 'SQLite', 'Agents and tool use', 'Evaluation benchmarks'],
   },
   {
-    when: 'Applied AI', color: '#ff9ecb', title: 'Voice assistants, local models and guardrails',
-    text: 'Python, FastAPI, Kotlin, the Gemini API, Ollama and SQLite. Models suggest, plain code decides.',
-  },
-  {
-    when: 'Web craft', color: '#7fe0b8', title: 'Designer websites that move',
-    text: 'React, Three.js and Framer Motion, with a soft spot for typography and custom shaders. You are standing in one.',
+    when: 'Web craft', title: 'Building websites you can walk around in',
+    text: 'This bust was sculpted from a single photo: 478 measured points on my face, running live in your browser.',
+    kit: ['Three.js', 'GLSL shaders', 'React', 'Figma', 'Typography', 'Motion design'],
   },
 ];
 
 export const WORK = [
   {
-    slug: 'hayz', name: 'Hayz', color: '#ff8a6b', shape: 'phones',
+    slug: 'hayz', name: 'Hayz', color: '#dfe7ea', shape: 'phones',
     line: 'A free voice assistant for Android and iPhone. Say \u201cHey Z\u201d and Hayz sets the alarm, reads a photo or gets the message ready. Your phone always asks before anything happens.',
     stack: ['Kotlin', 'SwiftUI', 'FastAPI', 'Gemini'],
     links: [
@@ -72,7 +71,7 @@ export const WORK = [
     ],
   },
   {
-    slug: 'stock-guard', name: 'Stock Guard', color: '#86d9ff', shape: 'screens',
+    slug: 'stock-guard', name: 'Stock Guard', color: '#f0e6d8', shape: 'screens',
     line: 'Offline-first pharmacy stock and recall auditor. A small local model reads the notices, and deterministic code makes every decision.',
     stack: ['Python', 'Ollama', 'llama3.2'],
     links: [{ label: 'See the code', url: `${GITHUB}/Stock-guard` }],
@@ -86,11 +85,4 @@ export const WORK = [
       { src: './images/projects/stockguard-2.jpg', alt: 'Stock Guard reorder list in dark mode' },
     ],
   },
-];
-
-export const SKILL_GROUPS = [
-  { title: 'Applied AI', color: '#ff7a59', items: ['Local LLMs (Ollama)', 'Gemini API', 'Agents and tool use', 'Deterministic guardrails', 'Evaluation benchmarks'] },
-  { title: 'Engineering', color: '#4d9bff', items: ['Python', 'FastAPI', 'Kotlin for Android', 'SQLite', 'JavaScript'] },
-  { title: 'Web and design', color: '#ff9ecb', items: ['React', 'Framer Motion', 'Figma', 'Typography', 'Motion design'] },
-  { title: '3D and creative code', color: '#2fc98f', items: ['Three.js', 'React Three Fiber', 'GLSL shaders', 'Postprocessing'] },
 ];

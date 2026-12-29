@@ -1,8 +1,8 @@
 # About Shayan
 
-A personal portfolio website for Shayan, built with React, Vite, and Three.js (React Three Fiber).
+A personal portfolio website for Shayan, built with React, Vite, and Three.js.
 
-The 3D scene lives in `src/scene`, the sections in `src/components`, and all the words and links in `src/data/portfolio.js`.
+The 3D stage lives in `src/stage` (plain three.js), the sculpted bust in `public/bust`, the sections in `src/components`, and all the words and links in `src/data/portfolio.js`.
 
 Live site: https://aboutshayan.pages.dev
 

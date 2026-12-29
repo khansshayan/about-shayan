@@ -7,8 +7,8 @@ function Shots({ item }) {
   const move = (e) => {
     if (e.pointerType === 'touch') return;
     const b = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty('--rx', `${((e.clientY - b.top) / b.height - 0.5) * -14}deg`);
-    ref.current.style.setProperty('--ry', `${((e.clientX - b.left) / b.width - 0.5) * 18}deg`);
+    ref.current.style.setProperty('--rx', `${((e.clientY - b.top) / b.height - 0.5) * -5}deg`);
+    ref.current.style.setProperty('--ry', `${((e.clientX - b.left) / b.width - 0.5) * 7}deg`);
   };
   const rest = () => { ref.current.style.removeProperty('--rx'); ref.current.style.removeProperty('--ry'); };
   return (
@@ -49,9 +49,9 @@ export function Work() {
             <ul className="stack">{w.stack.map((s) => <li key={s}>{s}</li>)}</ul>
             <div className="acts">
               {w.links.map((l, i) => (
-                <a key={l.url} className={i ? 'btn btn-light' : 'btn'} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
+                <a key={l.url} className={i ? 'btn btn-line' : 'btn'} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
               ))}
-              <button type="button" className="btn btn-light" onClick={() => setOpen(w)}>How it works</button>
+              <button type="button" className="btn btn-line" onClick={() => setOpen(w)}>How it works</button>
             </div>
           </div>
           <Shots item={w} />
